@@ -1,0 +1,858 @@
+
+PORCICONTROL 360
+Documento técnico maestro y plan integral de desarrollo
+Versión 2.0 — Edición ampliada con modelo de datos, contratos de API, presupuesto referencial y estrategia de pruebas
+Ámbito de formulación: Norte de Santander, Colombia
+Julio de 2026
+Propósito: definir el modelo operativo, regulatorio, de datos y tecnológico para organizar la producción porcina asociativa, medir rentabilidad real y habilitar una evolución ordenada hacia comercialización cárnica. No reemplaza conceptos veterinarios, diseños de planta, licencias, permisos ni autorizaciones de autoridad competente.
+
+Control del documento
+Elemento
+Definición
+Documento
+PorciControl 360 – Documento técnico maestro y plan integral de desarrollo
+Versión
+2.0 — incorpora modelo de datos, contratos de API, mecanismo de aislamiento multi-tenant, presupuesto referencial, estrategia de pruebas/CI-CD y plan de migración de datos
+Fecha de corte regulatorio
+Julio de 2026
+Ámbito territorial
+Norte de Santander, Colombia; aplicable a validación posterior por municipio y ubicación exacta
+Propietario funcional propuesto
+Cooperativa Porcícola, con articulación futura a Porcicarnes La Inmaculada
+Uso
+Base para decisión, presupuesto, contratación, desarrollo de software, piloto y escalamiento
+Registro de cambios frente a la versión 1.0
+Área
+Versión 1.0
+Versión 2.0 (esta edición)
+Modelo de datos
+Descrito en prosa (Anexo A)
+Diagrama entidad-relación y diccionario de relaciones (Sección 8)
+API
+Solo se mencionaba el stack (FastAPI)
+Contratos de los endpoints principales del MVP (Sección 9 y Anexo C)
+Multi-tenencia
+Mencionada como requisito sin mecanismo
+Row-Level Security por granja/cooperativa + middleware de tenant (Sección 7.4)
+Presupuesto
+Pospuesto íntegramente al diagnóstico
+Rangos referenciales por rubro y supuestos de cálculo (Sección 18)
+Pruebas y CI/CD
+Mencionado en Sprint 1 y 11 sin detalle
+Estrategia de pruebas por capa y pipeline de CI/CD (Sección 12)
+Migración de datos
+No se abordaba
+Plan de migración e inventario inicial (Sección 14)
+Protección de datos
+Mención general a la Ley 1581
+DPIA y Registro Nacional de Bases de Datos operacionalizados (Sección 11.3)
+Diagramas
+Cajas de texto descriptivas
+Diagramas técnicos reales (arquitectura y modelo de datos)
+Referencias normativas
+Citadas sin verificación explícita
+Verificadas contra fuente oficial/prensa jurídica en julio de 2026
+
+Índice de contenido
+1. Resumen ejecutivo
+2. Contexto, problema y oportunidad
+3. Objetivos y alcance
+4. Modelo operativo objetivo
+5. Marco regulatorio y criterios de cumplimiento
+6. Requerimientos funcionales
+7. Arquitectura técnica y de datos
+8. Modelo de datos (nuevo)
+9. Contratos de API (nuevo)
+10. Trazabilidad, QR y gestión documental
+11. Seguridad, privacidad, protección de datos y continuidad
+12. Estrategia de pruebas y CI/CD (nuevo)
+13. Metodología y plan de desarrollo
+14. Plan de migración de datos del piloto (nuevo)
+15. Piloto, despliegue y adopción
+16. Gobierno, roles e indicadores
+17. Riesgos y controles
+18. Presupuesto referencial (nuevo)
+19. Decisiones y próximos pasos
+20. Referencias normativas y de investigación
+Anexo A. Matriz de datos mínimos del MVP
+Anexo B. Criterios de calidad de datos
+Anexo C. Diccionario detallado de endpoints
+
+1. Resumen ejecutivo
+PorciControl 360 es un sistema de evidencia que conecta granjas, lotes, alimentación, sanidad, pesajes, costos, movilización, comercialización y, en una etapa posterior, recepción de canales, desposte, empaque, cadena de frío y venta. No es un inventario de animales: es la infraestructura de datos de toda la cadena porcícola.
+La prioridad es fortalecer a los pequeños y medianos productores mediante una Cooperativa Porcícola que organice datos, compras, asistencia técnica y oferta comercial. La integración con Porcicarnes La Inmaculada se desarrolla después de demostrar disciplina operativa, trazabilidad básica y volumen suficiente.
+La plataforma apoya el cumplimiento normativo, pero no lo reemplaza: registra evidencia, alerta vencimientos y bloquea flujos internos cuando falten documentos exigidos por el ICA o el INVIMA.
+Novedad de esta versión: además del modelo operativo y regulatorio, este documento entrega los artefactos técnicos necesarios para iniciar la construcción — modelo de datos, contratos de API, mecanismo de aislamiento por productor/cooperativa, presupuesto referencial y estrategia de pruebas.
+2. Contexto, problema y oportunidad
+2.1 Situación que resuelve
+La porcicultura de pequeños y medianos productores suele enfrentar registros dispersos, decisiones de alimentación sin trazabilidad de costo, tratamientos sanitarios poco documentados, pesajes irregulares, pérdidas no clasificadas y ventas sin lectura consolidada del volumen disponible. Se puede conocer el número de animales, pero no necesariamente el costo real por kilogramo ni el origen verificable del producto.
+La Cooperativa Porcícola necesita pasar de una suma de granjas aisladas a una red coordinada: productores con información propia protegida, pero con indicadores agregados que permitan compras conjuntas, asistencia técnica, planeación de recolección y negociación comercial.
+2.2 Oportunidad estratégica
+El programa genera valor en cuatro frentes: control de rentabilidad, reducción de riesgo sanitario, poder de negociación colectivo y preparación para una cadena de valor cárnica formal. La trazabilidad debe permitir reconstruir qué ocurrió con un lote, cuándo, quién lo registró, qué insumos se usaron, cuál fue su movimiento y qué decisión comercial se tomó.
+2.3 Principio rector
+Primero datos confiables y operación disciplinada; después escala comercial; por último, infraestructura cárnica propia. Invertir ese orden suele producir plataformas sin uso o instalaciones sin volumen suficiente.
+3. Objetivos y alcance
+3.1 Objetivo general
+Diseñar e implementar una plataforma digital centralizada, móvil y auditable que permita a la Cooperativa Porcícola controlar la producción primaria, la bioseguridad, los costos, la movilización y la oferta comercial, y que prepare una integración posterior con procesos de beneficio autorizado, desposte, empaque, frío y comercialización.
+3.2 Objetivos específicos
+Estandarizar el registro de granjas, corrales, lotes, animales de alto valor, inventarios, actividades, pesajes y eventos sanitarios.
+Calcular indicadores productivos y financieros por granja, lote, etapa, productor y periodo.
+Gestionar evidencia para Registro Sanitario de Predio Pecuario, ASI, BPG, movilización, tratamientos, cuarentenas y demás controles aplicables.
+Consolidar la capacidad comercial de la cooperativa: disponibilidad proyectada, compras conjuntas, pedidos, transporte y liquidación por productor.
+Implementar trazabilidad basada en eventos y códigos QR, sin depender de una integración automática no autorizada con plataformas oficiales.
+Preparar el modelo de datos y los flujos para un módulo futuro de recepción, desposte, empaque, inventario de cortes, mermas y cadena de frío.
+3.3 Alcance por etapas
+Etapa
+Incluye
+No incluye todavía
+MVP productivo
+Granjas, lotes, animales clave, alimentación, sanidad, pesajes, costos, alertas, QR y reportes.
+Desposte, facturación electrónica, ecommerce, integración oficial directa con ICA o INVIMA.
+Cooperativa
+Compras conjuntas, catálogo de insumos, planeación de oferta, transporte, liquidación y tablero agregado.
+Operación física de planta de beneficio o habilitación sanitaria de una instalación.
+Cadena cárnica
+Recepción documental, canales, cortes, mermas, empaque, inventario, frío y despacho.
+No se activa sin proyecto de viabilidad y autorización regulatoria correspondiente.
+4. Modelo operativo objetivo
+El modelo separa responsabilidades para evitar que la misma persona controle datos, inventarios, validaciones y pagos sin revisión. La Cooperativa Porcícola articula productores, datos agregados, asistencia técnica, compras y oferta comercial. Cada productor conserva la gestión de su predio; el equipo técnico valida eventos críticos y la administración concentra reportes y reglas de negocio.
+Cadena objetivo de trazabilidad y valor: Granja → Cooperativa (consolidación) → Transporte (GSMI) → Beneficio autorizado → Desposte y frío → Cliente. El software registra evidencia en cada eslabón; no reemplaza la intervención oficial ni la autorización sanitaria.
+4.1 Roles operativos propuestos
+Rol
+Responsabilidad principal
+Límite de control
+Administrador de cooperativa
+Configura usuarios, catálogos, reglas, informes y periodos.
+No valida clínicamente tratamientos ni autoriza por sí solo movimientos oficiales.
+Productor / responsable de granja
+Registra actividad diaria, inventario, pesajes, insumos y eventos.
+No puede editar eventos validados ni eliminar historia de trazabilidad.
+Veterinario o técnico
+Revisa sanidad, bioseguridad, tratamientos, protocolos y alertas.
+No modifica costos financieros sin trazabilidad de ajuste.
+Bodega / compras
+Recibe insumos, registra lotes, vencimientos, salidas y compras conjuntas.
+No aprueba pago ni puede alterar inventario cerrado.
+Logística
+Programa recolección, vehículo, guía, rutas y entregas.
+No puede cambiar el origen animal o el peso confirmado sin bitácora.
+Operación cárnica futura
+Registra recepción, cortes, empaque, frío, mermas y despachos.
+Solo disponible para establecimiento con flujo formal definido y autorizado.
+5. Marco regulatorio y criterios de cumplimiento
+Este capítulo define requisitos para diseñar el sistema y los procedimientos. No es un concepto jurídico ni una habilitación de operación. Antes de construir infraestructura, iniciar sacrificio, desposte o transporte comercial, debe verificarse la vigencia de normas, la autoridad competente y el caso territorial concreto.
+Verificación de esta edición: las referencias N1 (Resolución 76509 de 2020), N2 (Resolución 115708 de 2021) y N4 (Resolución 8940 de 2024) fueron contrastadas contra fuentes oficiales y de prensa jurídica en julio de 2026 y corresponden efectivamente a BPG porcina, ASI y GSMI unificada. Se recomienda repetir esta verificación antes de cualquier trámite, dado que el ICA actualiza resoluciones con frecuencia.
+Componente
+Referencia y exigencia de diseño
+Implicación en PorciControl 360
+Registro del predio
+El RSPP identifica el predio y al responsable de la actividad pecuaria. [N3][N4]
+Catálogo de granjas con número de registro, estado, vigencia, responsable y documentos de soporte.
+ASI de producción primaria
+Se exige para predios que movilicen animales a planta de beneficio; se relaciona con saneamiento, bioseguridad, medicamentos, alimentación y bienestar. [N2][N4]
+Matriz de requisitos, evidencias, alertas de no conformidad y bloqueo interno de orden de movilización sin ASI vigente.
+BPG porcina
+La certificación BPG exige criterios sanitarios y de inocuidad para producción porcina. [N1]
+Lista de verificación, planes de mejora, seguimiento y evidencia documental, sin afirmar que la plataforma certifica el predio.
+Movilización (GSMI)
+Requiere predio registrado y habilitado, inventario coherente; si el destino es planta de beneficio, ASI. El trámite se gestiona en SIGMA según reglas del ICA. [N4]
+Registro del número de GSMI, origen, destino, vehículo, conductor, vigencia, animales/lote y evidencia PDF. No hay emisión automática sin acceso oficial autorizado.
+Beneficio y desposte
+El Decreto 1500 y la Resolución 240 regulan requisitos sanitarios, inocuidad, inspección, establecimiento, transporte y desposte. [N5][N6]
+Módulo futuro con flujos separados, auditoría, evidencias, estatus de aprobación/rechazo y control de producto.
+Transporte de carne
+La guía de transporte y destino fortalece identificación y control de procedencia de carne y productos cárnicos. [N7]
+Registro de documento, lote, origen, destino, vehículo, temperatura, conductor, recepción y excepción.
+Protección de datos
+La Ley 1581 regula el tratamiento de datos personales. [N8]
+Política de tratamiento, roles, consentimiento cuando proceda, mínimos privilegios, auditoría, conservación y canal de derechos de titulares.
+Ambiente
+Los permisos ambientales dependen de uso de agua, vertimientos, residuos, localización y autoridad ambiental competente. [N9]
+Registro de consumo, residuos, tratamiento, documentos y alertas; verificación local previa a infraestructura.
+Regla crítica: no se debe modelar una planta de beneficio o desposte como un módulo comercial genérico. Debe existir un flujo sanitario separado, con controles de recepción, aprobación, retención, merma, cadena de frío, despacho y evidencia de procedencia.
+6. Requerimientos funcionales
+6.1 Módulos funcionales
+Módulo
+Función
+M1. Gobierno y maestros
+Usuarios, roles, productores, granjas, corrales, proveedores, productos, unidades, catálogos, reglas y parámetros.
+M2. Animales y lotes
+Registro individual para reproductores y animales de alto valor; manejo por lote para levante y ceba; movimientos y bajas.
+M3. Reproducción
+Celo, monta o inseminación, gestación, parto, camada, destete, desempeño de reproductoras y descartes.
+M4. Alimentación e inventarios
+Compras, recepción, lote de alimento, costo, vencimiento, entrega a corral, consumo, ajuste y desperdicio.
+M5. Sanidad y bioseguridad
+Plan sanitario, tratamientos, medicamento, dosis, retiro, cuarentena, visitas, síntomas, bajas y listas de verificación.
+M6. Pesaje y desempeño
+Pesos, ganancia diaria, conversión alimenticia, proyección de salida, desviaciones y alertas.
+M7. Costos y rentabilidad
+Costos directos e indirectos configurables; costo por kilo, por lote, por fase y por productor.
+M8. Cooperativa y comercial
+Demanda de insumos, compras conjuntas, disponibilidad de cerdos, pedidos, liquidaciones y cartera operativa.
+M9. Movilización y logística
+Orden de transporte, GSMI registrada, vehículo, conductor, guía, recepción y cierre de viaje.
+M10. Cadena cárnica futura
+Recepción, canal, cortes, mermas, empaque, frío, inventario por lote, despacho y trazabilidad de producto.
+6.2 Alcance mínimo viable
+El MVP entrega valor operativo en campo dentro de un periodo corto y controlado: M1, M2, M4, M5, M6, M7 y la versión básica de M9, además de reportes, QR, auditoría y gestión documental. El módulo reproductivo (M3) entra al MVP solo si los productores piloto tienen líneas de cría activas y registros utilizables; de lo contrario, se programa en la siguiente liberación.
+Historia de usuario prioritaria
+Criterio de aceptación
+Registrar lote y saldo
+El sistema conserva origen, fecha, fase, corral, cantidad, peso y estado; no permite saldo negativo.
+Registrar alimentación
+Cada salida descuenta inventario, calcula costo por lote y exige responsable, fecha y unidad.
+Registrar tratamiento
+Exige animal/lote, producto, dosis, responsable, fecha, observación y periodo de retiro cuando corresponda.
+Registrar pesaje
+Calcula indicadores; deja histórico y evita sobreescritura sin motivo, responsable y auditoría.
+Preparar movilización
+Exige predio, lote, saldo disponible, destino, vehículo y evidencia documental; alerta por ASI/GSMI pendiente.
+Consultar rentabilidad
+Muestra costo acumulado, costo por kg, mortalidad, consumo, peso, proyección y desviación frente a meta.
+
+7. Arquitectura técnica y de datos
+Para una cooperativa con varios productores, la fuente de verdad debe ser una base de datos central y no archivos dispersos ni instalaciones independientes de SQLite. PostgreSQL es adecuado para transacciones, auditoría, controles de integridad y crecimiento multiusuario. La aplicación debe funcionar como PWA: accesible por navegador, instalable en celular o tableta y preparada para conectividad irregular.
+7.1 Componentes recomendados
+Capa
+Decisión técnica
+Justificación
+Frontend
+React + TypeScript + PWA
+Interfaz rápida, mantenible, compatible con navegador y operación móvil.
+Backend
+FastAPI en Python
+API tipada, documentación automática (OpenAPI), validación de datos y buena integración con lógica de negocio.
+Base de datos
+PostgreSQL
+Modelo relacional robusto, transacciones, reglas de integridad, auditoría y escalamiento multiusuario.
+Archivos
+Almacenamiento de objetos cifrado o servidor controlado
+Conserva GSMI, facturas, fotos, certificados, actas y etiquetas sin mezclarlos con tablas transaccionales.
+Sincronización
+Cola local cifrada y motor de reconciliación
+Permite capturar eventos en sitio y sincronizarlos al recuperar conexión.
+Identidad
+Usuarios, roles, MFA para perfiles críticos y sesiones controladas
+Reduce acceso no autorizado y separa funciones sensibles.
+Observabilidad
+Registro de auditoría, monitoreo de errores y respaldos
+Permite investigar alteraciones, fallas de sincronización y eventos críticos.
+
+Figura 1. Arquitectura tecnológica y flujo de aislamiento por tenant (granja/cooperativa). La capa externa se trata como evidencia e interoperabilidad controlada, no como integración garantizada.
+7.2 Principios de modelado de datos
+Cada evento conserva quién, qué, cuándo, dónde y con qué evidencia. La trazabilidad es una secuencia de eventos, no una descripción editable.
+Los registros críticos no se eliminan físicamente. Se anulan mediante un evento de reverso que conserva motivo, responsable y fecha.
+El saldo de un lote se deriva de movimientos confirmados; no se modifica escribiendo directamente una cifra nueva.
+El producto cárnico futuro conserva un vínculo con el lote o canal de origen y con el proceso que lo transformó.
+La información individual del productor se protege; los tableros cooperativos usan agregación según los permisos asignados.
+7.3 Operación sin internet y sincronización
+El sistema no promete operación total sin conexión para acciones regulatorias o financieras críticas. La estrategia correcta es permitir captura local limitada de eventos operativos (pesajes, alimentación, mortalidad, observaciones, fotos) y sincronizarlos después. Los actos que cambian inventario consolidado, autorizan movilización o cierran liquidaciones requieren validación en servidor antes de quedar definitivos.
+Tipo de acción
+Sin internet
+Regla de sincronización
+Registro de campo
+Permitido como borrador local.
+Se envía con sello de dispositivo, usuario, fecha y evidencia; queda pendiente de validación.
+Ajuste de inventario
+No definitivo.
+Requiere motivo, evidencia y confirmación en servidor.
+Tratamiento sanitario
+Permitido como registro urgente.
+Al sincronizar, valida producto, dosis, retiro y posibles conflictos.
+Movilización
+No se emite oficialmente.
+Solo se prepara orden interna; GSMI y documentos se validan contra registros vigentes.
+Cierre financiero
+No permitido.
+Solo se ejecuta con conexión, permisos y auditoría.
+7.4 Mecanismo de aislamiento multi-tenant (nuevo)
+La versión 1.0 exigía “vistas consolidadas sin mezclar datos privados de cada productor” sin especificar el mecanismo técnico. Se define aquí la implementación concreta:
+Cada tabla operativa (lote, animal, evento_sanitario, pesaje, movimiento, costo) incluye una columna granja_id no nula.
+PostgreSQL Row-Level Security (RLS) se activa sobre esas tablas: cada política compara granja_id contra el contexto de sesión (current_setting('app.tenant_id')), fijado por el middleware de FastAPI al validar el token del usuario.
+El rol de cooperativa consulta a través de vistas agregadas (materialized views) que sí cruzan varias granjas, pero sin exponer columnas sensibles (costos individuales, contacto del productor) salvo que el permiso lo autorice explícitamente.
+Los archivos (fotos, documentos) se guardan en rutas namespaced por granja_id y el enlace de descarga se firma con expiración corta.
+Toda consulta cruzada entre granjas queda registrada en la bitácora de auditoría, distinguible de las consultas propias de un productor.
+Esta capa de aislamiento debe implementarse desde el primer sprint de base de datos (Sprint 1–2), no agregarse después: migrar un esquema sin RLS hacia uno con RLS sobre datos ya cargados es una tarea de alto riesgo y esfuerzo evitable.
+
+8. Modelo de datos (nuevo)
+Esta sección traduce el Anexo A (“matriz de datos mínimos”) de la versión 1.0 en un modelo entidad-relación concreto, suficiente para iniciar el diseño de tablas en PostgreSQL. Los tipos de dato y restricciones exactas se definen en el sprint de modelado (Sprint 1), pero las relaciones y llaves foráneas ya quedan fijadas.
+
+Figura 2. Modelo entidad-relación simplificado del núcleo productivo (M1, M2, M4, M5, M6, M7).
+8.1 Diccionario de entidades y relaciones clave
+Entidad
+Relación principal
+Regla de integridad
+Productor → Granja
+1 productor tiene N granjas
+Una granja pertenece a un único productor; no se permite huérfana.
+Granja → Corral
+1 granja tiene N corrales
+El corral hereda granja_id para el filtro de RLS.
+Corral → Lote
+1 corral aloja N lotes en el tiempo
+Un lote activo no puede exceder la capacidad declarada del corral (regla de negocio, no solo de datos).
+Lote → Animal
+1 lote agrupa N animales de ceba/levante
+Reproductores y animales de alto valor pueden existir sin lote (id_lote nulo) y gestionarse individualmente.
+Lote/Insumo → Consumo_alimento
+Relación N:M resuelta por la tabla de consumo
+Cada consumo descuenta el saldo del insumo y acumula costo al lote; no se permite consumo mayor al saldo disponible.
+Lote/Animal → Evento_sanitario
+0..N eventos por lote o por animal
+Si el evento incluye medicamento con periodo de retiro, el lote queda marcado bloqueado_movilizacion hasta la fecha de retiro.
+Lote/Animal → Pesaje
+0..N pesajes históricos
+Los pesajes no se sobrescriben; una corrección crea un nuevo registro con referencia al anterior.
+Lote → Movimiento
+0..N movimientos (traslado interno o hacia planta)
+Un movimiento hacia planta de beneficio exige ASI vigente y GSMI registrada antes de marcarse como preparado.
+Lote/Granja → Costo
+0..N costos imputables
+Todo costo indirecto (energía, mano de obra) requiere una regla de asignación explícita hacia lote o granja.
+8.2 Bitácora inmutable de eventos
+Todas las entidades operativas (lote, animal, evento_sanitario, pesaje, movimiento, costo) se acompañan de una tabla espejo de auditoría (ej. evento_sanitario_auditoria) que registra cada inserción, anulación o corrección con usuario, fecha, motivo y valores anteriores en formato JSON. Esta tabla nunca se actualiza ni se borra; solo se inserta.
+
+9. Contratos de API (nuevo)
+Se definen aquí los endpoints REST mínimos para que un equipo de desarrollo pueda comenzar a construir el backend del MVP sin decisiones de diseño pendientes. El detalle completo (esquemas JSON de request/response) se documenta en el Anexo C y debe formalizarse como especificación OpenAPI generada automáticamente por FastAPI.
+9.1 Convenciones generales
+Base URL: /api/v1. Todas las rutas requieren token de sesión (Bearer JWT) salvo /auth/login.
+El tenant (granja_id o cooperativa_id) se resuelve del token, nunca se recibe como parámetro libre del cliente.
+Los recursos de escritura crítica (movimiento, cierre financiero) exigen un campo idempotency_key para evitar duplicados por reintentos de sincronización.
+Las respuestas de error siguen el formato { "codigo": str, "mensaje": str, "detalles": obj|null }.
+Toda operación de anulación se expone como POST .../reverso, nunca como DELETE físico.
+9.2 Endpoints principales por módulo
+Módulo
+Endpoint
+Método
+Función
+M1
+/granjas
+GET / POST
+Listar o crear granjas del productor autenticado.
+M1
+/granjas/{id}
+GET / PATCH
+Consultar o actualizar datos maestros de una granja (RSPP, ASI/BPG, estado).
+M2
+/lotes
+GET / POST
+Listar lotes filtrados por granja/corral/fase; crear un nuevo lote.
+M2
+/lotes/{id}/movimientos
+POST
+Registrar alta, baja o traslado interno del lote (evento inmutable).
+M4
+/insumos
+GET / POST
+Registrar recepción de alimento/medicamento con proveedor, lote y vencimiento.
+M4
+/lotes/{id}/consumos
+POST
+Registrar salida de alimento hacia un lote; descuenta saldo y acumula costo.
+M5
+/eventos-sanitarios
+POST
+Registrar tratamiento, síntoma o cuarentena; calcula fecha de retiro si aplica.
+M5
+/lotes/{id}/estado-sanitario
+GET
+Consultar si el lote está bloqueado para movilización por retiro vigente.
+M6
+/lotes/{id}/pesajes
+GET / POST
+Historial de pesajes e indicadores derivados (GDP, conversión).
+M7
+/lotes/{id}/costos
+GET
+Costo acumulado, costo por kg y desviación frente a meta.
+M9
+/movilizaciones
+POST
+Preparar orden interna de movilización; valida ASI/GSMI antes de habilitar despacho.
+Todos
+/lotes/{id}/reverso
+POST
+Anular un evento con motivo y responsable, sin borrar el histórico.
+Auditoría
+/auditoria?entidad=&id=
+GET
+Consultar la bitácora inmutable de cambios de un recurso.
+Los endpoints de M8 (cooperativa/comercial), M9 completo y M10 (cadena cárnica) se detallan en la Fase 4 y Fase 5 del plan (Sección 13), una vez el núcleo productivo esté estable en el piloto.
+
+10. Trazabilidad, QR y gestión documental
+El QR identifica un objeto concreto: granja, corral, lote, animal, saco de alimento, orden de transporte, canal, empaque o despacho. El QR no expone datos personales ni información sensible por sí mismo; abre una vista pública reducida o una vista interna autenticada, según el caso.
+Objeto
+Datos mínimos trazables
+Uso del QR
+Lote de producción
+Origen, fecha de ingreso/nacimiento, fase, corral, cantidad, pesos, eventos y estado.
+Consulta rápida y captura de pesaje, alimentación o movimiento.
+Animal individual
+Identificación, origen, raza, eventos reproductivos, tratamientos, pesos y destino.
+Manejo de reproductores y animales de alto valor.
+Insumo
+Proveedor, lote, fecha, vencimiento, costo, recepción y consumo.
+Control de bodega y retiros preventivos.
+Movilización
+GSMI, origen, destino, vehículo, conductor, fecha, lote y recepción.
+Validación operativa en despacho y llegada.
+Empaque futuro
+Producto, lote de proceso, fecha, conservación, origen y despacho.
+Consulta interna y, si se aprueba, trazabilidad comercial limitada para cliente.
+Límite de exposición: la vista pública de un QR de empaque no muestra documentos sanitarios completos, nombres de productores, teléfonos, ubicaciones exactas ni información que exponga la seguridad de las granjas.
+11. Seguridad, privacidad, protección de datos y continuidad
+La plataforma maneja datos de productores, trabajadores, proveedores, clientes y posiblemente información financiera. La seguridad se construye desde la primera liberación con permisos mínimos, trazabilidad de cambios, copias de seguridad probadas y procedimiento de recuperación.
+Control
+Implementación requerida
+Autenticación
+Contraseñas robustas, hash seguro, bloqueo por intentos, MFA para administradores y roles críticos.
+Autorización
+RBAC por cooperativa, granja y función; separación entre registro, validación y cierre; reforzado con RLS (Sección 7.4).
+Auditoría
+Bitácora de inicio de sesión, creación, modificación, aprobación, anulación y exportaciones.
+Respaldo
+Copias automáticas cifradas, retención definida y prueba periódica de restauración.
+Disponibilidad
+Monitoreo, manejo de errores, plan de contingencia y cola de sincronización para operación de campo.
+Ciberseguridad
+Actualización de dependencias, control de secretos, cifrado en tránsito, revisión de vulnerabilidades y pruebas de acceso.
+11.3 Protección de datos personales: DPIA y RNBD (nuevo)
+La versión 1.0 mencionaba la Ley 1581 de forma general. Dado que la plataforma tratará datos de productores, trabajadores de granja y potencialmente clientes finales a escala de una cooperativa regional, corresponde operacionalizar dos obligaciones concretas:
+Registro Nacional de Bases de Datos (RNBD) ante la Superintendencia de Industria y Comercio: la cooperativa, como responsable del tratamiento, debe inscribir la(s) base(s) de datos que administre PorciControl 360 una vez supere los umbrales o condiciones que apliquen a su tamaño; esto se valida con asesoría jurídica antes del cierre de la Fase 3 (piloto).
+Evaluación de Impacto en la Protección de Datos (DPIA): se realiza antes de habilitar el módulo comercial (M8) y el módulo cárnico (M10), porque ahí se cruzan datos de productores con datos de clientes y posibles terceros. La plantilla mínima cubre: finalidad del tratamiento, base legal, categorías de datos, flujos, riesgos identificados y medidas de mitigación.
+Consentimiento informado y política de tratamiento: se presenta al productor en el primer inicio de sesión, con lenguaje simple, indicando qué datos se recogen, para qué y con quién se comparten (por ejemplo, indicadores agregados hacia la cooperativa).
+Derechos de los titulares: el sistema habilita un canal (formulario o correo) para solicitudes de acceso, corrección o supresión de datos personales, con un responsable designado y un plazo de respuesta definido internamente.
+Estas dos obligaciones (RNBD y DPIA) no las resuelve el software por sí solo: requieren una decisión y un responsable designado por la cooperativa, con acompañamiento legal. El sistema aporta el inventario técnico de datos que ese ejercicio necesita como insumo.
+12. Estrategia de pruebas y CI/CD (nuevo)
+La versión 1.0 mencionaba “pruebas de regresión” y “CI/CD” sin especificar alcance. Se detalla aquí una estrategia mínima viable por capa, ejecutable con el stack ya definido (FastAPI + PostgreSQL + React).
+Nivel
+Qué se prueba
+Herramienta sugerida
+Puerta de calidad
+Unitaria (backend)
+Reglas de negocio: saldo de lote, bloqueo por retiro, cálculo de indicadores.
+pytest
+Cobertura mínima 70% en el motor de reglas antes de cada release del MVP.
+Integración (API)
+Endpoints contra base de datos de prueba, incluyendo políticas RLS.
+pytest + base de datos efímera (Docker)
+Todos los endpoints del Anexo C con al menos un caso de éxito y uno de error probado.
+Contrato de API
+El esquema OpenAPI generado coincide con lo documentado en la Sección 9.
+Validación automática en el pipeline
+Cambios rompientes de contrato bloquean el merge sin aprobación explícita.
+Frontend
+Formularios críticos (alimentación, sanidad, pesaje) y comportamiento offline.
+Playwright / Testing Library
+Flujos de las historias de usuario de la Sección 6.2 cubiertos antes del piloto.
+Sincronización
+Conflictos de escritura concurrente, reintentos e idempotencia.
+Pruebas dirigidas con datos simulados de campo
+Ningún escenario de conflicto produce saldo negativo o duplicado.
+Seguridad
+Control de acceso entre tenants, fuerza de RLS, exposición de QR público.
+Pruebas de penetración dirigidas antes del piloto
+Ningún usuario de una granja puede leer datos de otra granja sin permiso de cooperativa.
+12.1 Pipeline de integración y despliegue continuo
+Cada pull request ejecuta: linting, pruebas unitarias, pruebas de integración y validación de esquema OpenAPI.
+Ambiente de staging con datos sintéticos, separado de producción, usado para validar cada release antes del piloto.
+Despliegue a producción solo con aprobación manual y respaldo de base de datos tomado inmediatamente antes.
+Migraciones de esquema versionadas (por ejemplo con Alembic) y reversibles; ninguna migración se aplica sin probarse primero en staging.
+
+13. Metodología y plan de desarrollo
+La metodología combina descubrimiento operativo, diseño centrado en tareas de campo, construcción iterativa, piloto controlado y escalamiento por criterios de salida. No se recomienda un desarrollo de doce meses sin usuarios reales. Cada fase termina con evidencia de operación, datos de calidad y una decisión formal de continuar, corregir o posponer.
+13.1 Hoja de ruta de 12 meses
+Fase
+Horizonte
+Entregables
+Puerta de salida
+Fase 0 – Gobierno y diagnóstico
+Semanas 1-4
+Acta de alcance, mapa de actores, inventario de procesos, línea base, matriz regulatoria y piloto definido.
+Responsables designados, granjas candidatas y reglas de datos aprobadas.
+Fase 1 – Diseño funcional y técnico
+Semanas 5-8
+Backlog priorizado, UX de campo, modelo de datos, arquitectura, política de seguridad y plan de pruebas.
+Prototipos validados por usuarios y criterios de aceptación firmados.
+Fase 2 – Construcción del MVP
+Semanas 9-20
+M1, M2, M4, M5, M6, M7, QR, auditoría, reportes iniciales y PWA.
+Pruebas funcionales, datos de prueba y restauración de respaldo aprobadas.
+Fase 3 – Piloto productivo
+Semanas 21-28
+Carga inicial, capacitación, operación en campo, soporte intensivo y ajustes basados en uso.
+Registros completos por ciclo definido, adopción mínima y calidad de datos verificable.
+Fase 4 – Cooperativa y logística
+Semanas 29-36
+Compras conjuntas, oferta consolidada, órdenes de transporte, liquidación y tableros agregados.
+Conciliación de inventario/costos y flujo operativo cooperativo validado.
+Fase 5 – Preparación cárnica
+Semanas 37-48
+Análisis de viabilidad, flujos de recepción, trazabilidad de canal, diseño de módulo y pruebas de proceso.
+Ruta de autorización, aliado o instalación definida; no se habilita producción cárnica sin requisitos.
+Fase 6 – Escalamiento y mejora
+Semanas 49-52
+BI, gestión de indicadores, retrospectiva, plan anual, auditoría de seguridad y plan de expansión.
+Plan de inversión, backlog siguiente y modelo de soporte aprobado.
+13.2 Plan de sprints para el MVP
+Sprint
+Tema
+Resultado
+1
+Fundaciones
+Repositorio, ambientes, CI/CD, usuarios, roles, RLS por granja, auditoría y catálogos.
+2
+Granjas y corrales
+Productores, granjas, corrales, fases, parámetros de producción y carga de datos inicial.
+3
+Lotes y movimientos
+Lotes, animales clave, altas, bajas, movimientos y saldo derivado.
+4
+Inventario e insumos
+Compras, recepción, proveedor, lote de alimento/medicamento, vencimiento y salidas.
+5
+Alimentación
+Plan de alimentación, entregas a lote, consumo, desperdicio y costo acumulado.
+6
+Sanidad
+Protocolos, tratamientos, cuarentenas, mortalidad, retiro y adjuntos.
+7
+Pesajes
+Captura de peso, indicadores, metas, alertas y visualización móvil.
+8
+Costos y reportes
+Costo por lote, costo por kg, reportes de producción y tablero básico.
+9
+QR y documentos
+Etiquetas, consulta interna, almacenamiento de evidencia y exportables.
+10
+Movilización interna
+Orden, validaciones previas, registro de GSMI, vehículo, recepción y cierre.
+11
+Calidad y seguridad
+Pruebas de regresión completas (Sección 12), autorización, auditoría, respaldo y restauración probada.
+12
+Piloto y estabilización
+Migración inicial (Sección 14), capacitación, mesa de soporte, métricas y correcciones.
+13.3 Entregables obligatorios por fase
+Documento de requisitos y criterios de aceptación aprobados por Product Owner y responsables operativos.
+Modelo de procesos actual y futuro, incluyendo excepciones: mortalidad, cuarentena, error de inventario, producto vencido y movimiento cancelado.
+Matriz de trazabilidad de requisitos: necesidad operativa → historia de usuario → prueba → evidencia de aprobación.
+Manual de operación por perfil, protocolo de soporte y material de capacitación.
+Plan de seguridad, respaldo, continuidad y restauración probado antes del piloto.
+Informe de piloto con indicadores de adopción, calidad de datos, incidentes y decisiones de mejora.
+
+14. Plan de migración de datos del piloto (nuevo)
+La versión 1.0 mencionaba “carga inicial” sin definir cómo se traslada el inventario físico y los registros existentes (cuadernos, Excel, memoria del productor) hacia PorciControl 360. Se define aquí un procedimiento de tres pasos para cada granja piloto.
+Paso
+Actividad
+Responsable
+Evidencia de salida
+1. Levantamiento
+Conteo físico de animales por corral, registro de lotes activos, inventario de alimento e insumos, y recolección de cualquier registro existente en papel o Excel.
+Técnico de campo + productor
+Acta de línea base firmada por el productor.
+2. Normalización
+Traducir los registros heterogéneos al diccionario de datos del sistema (catálogos de fase, causas de baja, unidades); resolver duplicados y vacíos.
+Analista de datos del proyecto
+Plantilla de carga (CSV/Excel) validada contra las reglas del Anexo A.
+3. Carga y conciliación
+Importar la plantilla validada a PostgreSQL mediante un script de carga controlado (no captura manual masiva en la interfaz); conciliar saldo cargado contra el conteo físico.
+Líder técnico
+Reporte de conciliación con 0 diferencias no explicadas antes de iniciar el piloto en vivo.
+Ninguna granja piloto inicia el registro diario en vivo (Fase 3) sin haber cerrado su conciliación de carga inicial. Iniciar con datos base incorrectos invalida los indicadores de rentabilidad desde el primer día.
+
+15. Piloto, despliegue y adopción
+El piloto escoge granjas con diversidad suficiente para probar el modelo, pero no tantas que impidan el acompañamiento. La selección se basa en disponibilidad de responsables, voluntad de registrar a diario, conectividad mínima, tamaño de operación, existencia de inventario inicial y compromiso de suministrar información real. La calidad del piloto importa más que el número de fincas incluidas.
+Momento
+Acción
+Evidencia esperada
+Pre-piloto
+Levantar inventario físico, saldo por lote, insumos, corrales, animales clave y documentos disponibles (ver Sección 14).
+Acta de línea base firmada y carga inicial conciliada.
+Semana 1-2
+Acompañamiento diario, validación de formularios y corrección de taxonomías.
+Registros consistentes y usuarios activos.
+Semana 3-6
+Seguimiento de indicadores, soporte y control de excepciones.
+Porcentaje de eventos registrados, errores, tiempos de respuesta y adopción.
+Cierre
+Comparar datos contra realidad física y costos conocidos.
+Informe de brechas, backlog priorizado y decisión de escalamiento.
+16. Gobierno, roles e indicadores
+16.1 Estructura de gobierno
+Instancia
+Frecuencia
+Decisiones
+Comité directivo
+Mensual
+Prioridades, presupuesto, riesgos, escalamiento y articulación con comercialización.
+Comité técnico porcícola
+Quincenal
+Protocolos de producción, sanidad, bioseguridad, calidad de datos y alertas.
+Mesa de producto digital
+Semanal durante construcción
+Backlog, pruebas, incidencias, UX, seguridad y criterios de aceptación.
+Mesa de operación cárnica
+Desde fase 5
+Viabilidad, flujo sanitario, proveedores autorizados, frío, empaque y diseño de datos.
+16.2 Indicadores clave
+Dimensión
+Indicador
+Fórmula de referencia
+Productivo
+Ganancia diaria de peso
+(Peso final − peso inicial) / días
+Productivo
+Conversión alimenticia
+Kg de alimento consumido / kg de ganancia de peso
+Sanitario
+Mortalidad
+Bajas / población promedio × 100
+Financiero
+Costo por kg producido
+Costo acumulado del lote / kg producidos o vendidos
+Financiero
+Margen bruto estimado
+Ingreso neto estimado − costo directo atribuible
+Operativo
+Completitud de registros
+Eventos obligatorios diligenciados / eventos esperados × 100
+Trazabilidad
+Cobertura de trazabilidad
+Lotes con origen, insumos, sanidad, peso y destino completos / lotes totales × 100
+Comercial
+Oferta programada vs. entregada
+Kg entregados / kg comprometidos × 100
+17. Riesgos y controles
+Riesgo
+Impacto
+Control
+Datos incompletos o falsos
+Indicadores engañosos y mala toma de decisiones.
+Campos obligatorios, evidencias, auditoría, conciliaciones físicas y aprobación de ajustes.
+Uso sin adopción real
+Software convertido en registro paralelo.
+Piloto con usuarios comprometidos, UX simple, capacitación y métricas de uso.
+Construir planta demasiado pronto
+Inversión inmovilizada, incumplimiento y falta de volumen.
+Separar fase productiva de proyecto cárnico; gate de viabilidad y autorización.
+Conflictos de sincronización
+Duplicidad o saldos erróneos.
+Eventos inmutables, idempotencia, reglas de conflicto y confirmación de servidor.
+Tratamiento sin retiro controlado
+Riesgo de inocuidad y rechazo comercial.
+Registro de medicamento, periodo de retiro, alertas y bloqueo interno de movilización.
+Acceso indebido
+Fuga de datos o cambios no autorizados.
+RBAC, RLS, MFA, auditoría, mínimo privilegio y revisión periódica de usuarios.
+Integración oficial no disponible
+Expectativas incumplidas.
+Diseñar interoperabilidad por documentos y referencias; integrar solo con autorización y especificación oficial.
+Dependencia de un proveedor tecnológico
+Dificultad de mantenimiento o continuidad.
+Código versionado, documentación, contratos de entrega, backups y arquitectura abierta.
+Modelo de datos insuficiente al escalar (nuevo)
+Retrabajo costoso si el esquema no soporta RLS o multi-granja desde el inicio.
+Aplicar el modelo de la Sección 8 y el aislamiento de la Sección 7.4 desde el Sprint 1.
+Incumplimiento de protección de datos (nuevo)
+Sanciones de la SIC y pérdida de confianza de productores.
+Ejecutar el DPIA y el registro RNBD antes de habilitar M8/M10 (Sección 11.3).
+
+18. Presupuesto referencial (nuevo)
+La versión 1.0 pospuso íntegramente la cifra de inversión al diagnóstico. Eso sigue siendo correcto para un número definitivo, pero un documento usado para decidir ante la cooperativa necesita al menos un rango de referencia y los supuestos que lo sustentan, de modo que la conversación de presupuesto pueda comenzar.
+18.1 Supuestos de cálculo
+Rango construido para un piloto de 5 a 8 granjas y un equipo de desarrollo de 2 a 3 personas (1 backend, 1 frontend, 1 rol compartido de QA/DevOps a tiempo parcial).
+No incluye IVA ni costos de nómina patronal; son cifras de mercado referencial en pesos colombianos (COP) a julio de 2026, sujetas a cotización real.
+No incluye el estudio de viabilidad ni la infraestructura de la Fase 5 (cárnica), que se presupuesta como proyecto independiente.
+Los rangos de desarrollo asumen el alcance del MVP definido en la Sección 6.2 (M1, M2, M4, M5, M6, M7 y M9 básico).
+18.2 Rango referencial por rubro (Fases 0 a 3, ~28 semanas)
+Rubro
+Incluye
+Rango referencial (COP)
+Descubrimiento y diseño (Fases 0-1)
+Diagnóstico, procesos, UX de campo, modelo de datos, arquitectura, prototipos.
+$8.000.000 – $18.000.000
+Desarrollo del MVP (Fase 2, 12 sprints)
+Frontend, backend, PWA, RLS, pruebas, documentación de API.
+$60.000.000 – $110.000.000
+Infraestructura (anual)
+Servidor, base de datos administrada, backups, dominio, monitoreo, almacenamiento.
+$6.000.000 – $14.000.000 / año
+Dispositivos y operación de campo
+Celulares/tabletas para granjas piloto, básculas si faltan, impresora QR y etiquetas.
+$4.000.000 – $10.000.000
+Capacitación y gestión del cambio
+Talleres, manuales, acompañamiento en piloto (Fase 3).
+$5.000.000 – $10.000.000
+Soporte durante el piloto (2 meses)
+Mesa de soporte, ajustes basados en uso, corrección de incidencias.
+$6.000.000 – $12.000.000
+Rangos orientativos para presupuestar y cotizar, no una propuesta comercial cerrada. El presupuesto de las Fases 4 (cooperativa/logística) y 5 (preparación cárnica) se calcula después de conocer el resultado del piloto, ya que dependen del volumen real de productores y de la ruta de viabilidad cárnica.
+19. Decisiones y próximos pasos
+19.1 Decisiones que deben aprobarse en los primeros 30 días
+1. Designar formalmente Product Owner, líder técnico, responsable veterinario/técnico y representante de la cooperativa.
+2. Definir las granjas piloto, el criterio de selección y la ubicación territorial exacta para validar condiciones regulatorias y ambientales.
+3. Aprobar el alcance MVP y congelar temporalmente solicitudes de módulos no priorizados.
+4. Acordar el diccionario mínimo de datos: etapas, lotes, unidades, insumos, causas de baja, causas de ajuste, tratamientos y roles.
+5. Realizar inventario físico inicial y línea base de producción/costos en las granjas elegidas (ver Sección 14).
+6. Definir el modelo de propiedad de los datos, permisos de la cooperativa y política de tratamiento de información personal, incluyendo la decisión de registro ante la SIC (Sección 11.3).
+7. Contratar o asignar el equipo de desarrollo y establecer repositorio, entregables, propiedad intelectual y soporte, con el presupuesto referencial de la Sección 18 como punto de partida de cotización.
+19.2 Conclusión
+PorciControl 360 se construye como infraestructura de gestión de la cadena porcícola, no como una aplicación aislada. Su primer resultado valioso es demostrar qué lotes son rentables, qué riesgos sanitarios se están gestionando, cuánto alimento se consume, qué animales están disponibles y qué evidencia respalda cada movimiento. Con esa base, la Cooperativa Porcícola puede negociar y planear; después, Porcicarnes La Inmaculada puede integrar una capa cárnica bajo una ruta sanitaria, logística y comercial verificable.
+La secuencia correcta es clara: ordenar la producción, validar datos, consolidar oferta, operar pilotos, fortalecer trazabilidad y solo entonces tomar decisiones de infraestructura de beneficio o desposte. El software acelera esa disciplina, pero no la reemplaza. Con el modelo de datos, los contratos de API, el presupuesto referencial y la estrategia de pruebas de esta versión 2.0, el equipo de desarrollo puede iniciar la Fase 0 sin decisiones técnicas pendientes.
+
+20. Referencias normativas y de investigación
+Las referencias fueron verificadas en fuentes oficiales disponibles al corte de julio de 2026. El equipo del proyecto debe revisar actualizaciones normativas antes de cualquier trámite o entrada en operación.
+[N1] ICA – Resolución 76509 de 2020. Requisitos sanitarios y de inocuidad para la certificación en Buenas Prácticas Ganaderas en producción porcina.
+[N2] ICA – Resolución 115708 de 2021, modificada por Resolución 16023 de 2023. Autorización Sanitaria y de Inocuidad para predios productores de animales destinados a carne y/o leche para consumo humano.
+[N3] ICA – Resolución 90464 de 2021. Registro Sanitario de Predio Pecuario y requisitos de habilitación para movilización.
+[N4] ICA – Resolución 8940 de 2024. Requisitos unificados y actualizados para expedición de la Guía Sanitaria de Movilización Interna (GSMI).
+[N5] Ministerio de Salud y Protección Social – Decreto 1500 de 2007. Sistema oficial de inspección, vigilancia y control de carne y productos cárnicos comestibles.
+[N6] Ministerio de Salud y Protección Social – Resolución 0240 de 2013. Requisitos sanitarios para plantas de beneficio porcino, desposte y actividades relacionadas.
+[N7] INVIMA – Resolución 2019055962 de 2019. Guía de transporte y destino de carne y productos cárnicos comestibles.
+[N8] Ley 1581 de 2012. Disposiciones generales para la protección de datos personales en Colombia.
+[N9] Ministerio de Ambiente y Desarrollo Sostenible – Decreto 1076 de 2015. Decreto Único Reglamentario del Sector Ambiente.
+[N10] INVIMA – Listados de establecimientos autorizados bajo Decreto 1500.
+
+Anexo A. Matriz de datos mínimos del MVP
+Entidad
+Campos mínimos
+Productor
+Identificación, tipo de productor, contacto, rol, autorización de tratamiento de datos cuando proceda.
+Granja
+Código, RSPP, ASI/BPG si aplica, ubicación general, responsable sanitario, capacidad, estado.
+Lote
+Código, origen, fecha de inicio, fase, corral, cantidad, peso inicial, estado y destino esperado.
+Animal individual
+Identificador, lote de pertenencia, sexo, raza, origen, nacimiento/ingreso, estado y trazabilidad sanitaria.
+Insumo
+Tipo, proveedor, lote, costo, unidad, fecha de recepción, vencimiento y saldo.
+Evento sanitario
+Fecha, animal/lote, diagnóstico/observación, medicamento, dosis, responsable, retiro, evidencia.
+Pesaje
+Fecha, lote/animal, peso, método, responsable, observación y archivo soporte si aplica.
+Movimiento
+Origen, destino, fecha, causa, cantidad, peso, responsable, documento y estado.
+Costo
+Categoría, fecha, monto, granja, lote, proveedor, comprobante y regla de asignación.
+Documento
+Tipo, referencia, emisor, vigencia, archivo, objeto trazable y estado de revisión.
+Anexo B. Criterios de calidad de datos
+Exactitud: el dato registrado corresponde al evento físico y puede contrastarse contra báscula, inventario, documento o evidencia.
+Completitud: cada lote posee los campos mínimos requeridos para su etapa y no deja vacíos en eventos críticos.
+Oportunidad: los registros se realizan dentro de una ventana definida, idealmente el mismo día del evento.
+Consistencia: unidades, códigos, causas y estados usan catálogos controlados; no se acepta texto libre donde se requiere análisis.
+Trazabilidad: todo ajuste, corrección o anulación conserva motivo, usuario, fecha y relación con el registro original.
+Anexo C. Diccionario detallado de endpoints (nuevo)
+Extiende la Sección 9 con el detalle de request/response de los cuatro endpoints de mayor uso operativo diario. El resto de endpoints sigue el mismo patrón y se formaliza en la especificación OpenAPI generada por FastAPI durante el Sprint 1.
+POST /lotes
+Campo
+Tipo
+Obligatorio
+Regla
+granja_id
+UUID
+Sí (del token)
+No se recibe del cliente; se resuelve del contexto de sesión.
+corral_id
+UUID
+Sí
+Debe pertenecer a la misma granja.
+fecha_inicio
+date
+Sí
+No puede ser futura.
+fase
+enum
+Sí
+Valores del catálogo: levante, ceba, maternidad, precebo.
+cantidad_inicial
+int
+Sí
+Mayor a 0.
+peso_inicial_promedio
+decimal
+No
+Si se omite, se solicita en el primer pesaje.
+POST /lotes/{id}/consumos
+Campo
+Tipo
+Obligatorio
+Regla
+insumo_id
+UUID
+Sí
+Debe tener saldo suficiente en la granja del lote.
+cantidad
+decimal
+Sí
+Mayor a 0; no puede exceder el saldo disponible del insumo.
+fecha
+date
+Sí
+No puede ser futura.
+responsable_id
+UUID
+Sí
+Usuario autenticado que ejecuta el registro.
+costo_calculado
+decimal
+Calculado
+cantidad × costo_unitario_insumo; no editable manualmente.
+POST /eventos-sanitarios
+Campo
+Tipo
+Obligatorio
+Regla
+lote_id / animal_id
+UUID
+Al menos uno
+No pueden ambos ser nulos.
+tipo
+enum
+Sí
+tratamiento, sintoma, cuarentena, vacunacion.
+medicamento
+string
+Si tipo=tratamiento
+Debe existir en el catálogo de insumos sanitarios.
+dosis
+string
+Si tipo=tratamiento
+Texto libre estructurado (cantidad + unidad).
+dias_retiro
+int
+Si el medicamento lo exige
+Genera fecha_fin_retiro = fecha + dias_retiro y bloquea movilización hasta esa fecha.
+responsable_id
+UUID
+Sí
+Debe tener rol veterinario o técnico para tipo=tratamiento.
+POST /movilizaciones
+Campo
+Tipo
+Obligatorio
+Regla
+lote_id
+UUID
+Sí
+El lote no debe estar bloqueado por retiro sanitario vigente.
+destino_tipo
+enum
+Sí
+traslado_interno, planta_beneficio, venta_directa.
+asi_referencia
+string
+Si destino_tipo=planta_beneficio
+Debe existir y estar vigente para la granja de origen.
+gsmi_referencia
+string
+No en el registro interno
+Se registra cuando el productor la obtenga en el sistema oficial; el sistema no la emite.
+vehiculo, conductor
+string
+Sí
+Requeridos para preparar la orden interna de despacho.
+Aviso de uso. La implementación de este documento requiere validación por médico veterinario, profesional de inocuidad, especialista ambiental, asesor jurídico y, cuando exista infraestructura cárnica, profesionales de diseño y operación de planta. La aprobación de una funcionalidad digital no equivale a una certificación o autorización regulatoria.
