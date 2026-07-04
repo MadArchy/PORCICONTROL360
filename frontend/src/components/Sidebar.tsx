@@ -48,7 +48,7 @@ const Sidebar: React.FC<SidebarProps> = ({ onLogout }) => {
       {/* Brand Header */}
       <div className="p-5 flex items-center justify-center border-b border-slate-900/60">
         <img 
-          src="/logo.svg" 
+          src={`${import.meta.env.BASE_URL}logo.svg`} 
           alt="PorciControl 360" 
           className="w-full h-auto max-h-12 object-contain" 
         />
